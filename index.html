@@ -81,6 +81,9 @@ textarea{min-height:84px;resize:vertical}
 #exCustom{margin-top:8px}
 .exc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px 14px;margin-bottom:12px}
 .exh{display:flex;align-items:center;gap:8px}.exh h3{font-size:18px;margin:0;flex:1}
+.uni{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:2px;background:var(--bg)}
+.uni button{min-width:44px;min-height:36px;border:0;border-radius:8px;background:transparent;color:var(--mute);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.uni button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .last{font-size:14px;color:var(--mute);margin:0 0 10px}
 .sh,.srow{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,1fr) 40px;gap:8px;align-items:center}
 .sh{font-size:12px;color:var(--mute);margin-bottom:4px}.srow{margin-bottom:6px}
@@ -207,7 +210,7 @@ const r1=v=>Math.round((+v||0)*10)/10;
 const MEALS=['早餐','午餐','點心','晚餐','練後'];
 const EX={'胸':['槓鈴臥推','啞鈴臥推','上斜啞鈴臥推','機械胸推','蝴蝶機夾胸','雙槓撐體'],'背':['引體向上','滑輪下拉','槓鈴划船','坐姿划船','單臂啞鈴划船'],'腿臀':['深蹲','腿推','硬舉','羅馬尼亞硬舉','保加利亞分腿蹲','臀推','腿伸屈','腿後勾'],'肩':['啞鈴肩推','槓鈴肩推','側平舉','反向飛鳥','臉拉'],'手臂':['啞鈴彎舉','槓鈴彎舉','三頭下壓','過頭三頭伸展'],'核心':['懸吊抬腿','捲腹','棒式（秒）']};
 const KEY='fitlog-v1';
-const S={days:{},set:{kcal:2000,protein:110,custom:[],api:'',token:'',lastBackup:''},cur:today(),review:[],editF:null,undo:null,stripDone:false};
+const S={days:{},set:{kcal:2000,protein:110,custom:[],units:{},api:'',token:'',lastBackup:''},cur:today(),review:[],editF:null,undo:null,stripDone:false};
 const day=(d=S.cur)=>S.days[d]||(S.days[d]={date:d,foods:[],ex:[]});
 const defMeal=()=>{const h=new Date().getHours()+new Date().getMinutes()/60;return h<10.5?'早餐':h<14?'午餐':h<17?'點心':h<21?'晚餐':'點心'};
 for(const id of ['aiMeal','fMeal'])$(id).innerHTML=MEALS.map(m=>`<option>${m}</option>`).join('');
@@ -216,10 +219,12 @@ $('aiMeal').value=defMeal();
 /* ---------- storage on this phone ---------- */
 function cleanDays(src){const o={};for(const k in src){const v=src[k];if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||!v)continue;
   const foods=Array.isArray(v.foods)?v.foods.filter(f=>f&&f.name).map(f=>({id:String(f.id||rid()),name:String(f.name).slice(0,60),kcal:Math.max(0,Math.round(+f.kcal||0)),protein:Math.max(0,r1(f.protein)),meal:MEALS.includes(f.meal)?f.meal:'點心'})):[];
-  const ex=Array.isArray(v.ex)?v.ex.filter(e=>e&&e.name).map(e=>({id:String(e.id||rid()),name:String(e.name).slice(0,40),sets:Array.isArray(e.sets)?e.sets.map(s=>({w:s&&s.w!==''&&!isNaN(+s.w)?+s.w:'',r:s&&s.r!==''&&!isNaN(+s.r)?+s.r:''})):[]})):[];
+  const ex=Array.isArray(v.ex)?v.ex.filter(e=>e&&e.name).map(e=>({id:String(e.id||rid()),name:String(e.name).slice(0,40),unit:e.unit==='lb'?'lb':'kg',sets:Array.isArray(e.sets)?e.sets.map(s=>({w:s&&s.w!==''&&!isNaN(+s.w)?+s.w:'',r:s&&s.r!==''&&!isNaN(+s.r)?+s.r:''})):[]})):[];
   if(foods.length||ex.length)o[k]={date:k,foods,ex}}return o}
+const cleanUnits=u=>{const o={};if(u&&typeof u==='object')for(const k in u)if(u[k]==='lb'||u[k]==='kg')o[String(k).slice(0,40)]=u[k];return o};
+const unitFor=n=>S.set.units[n]||(n.includes('啞鈴')?'lb':'kg');
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v){S.days=cleanDays(v.days||{});const s=v.set||{};
-  S.set={kcal:+s.kcal||2000,protein:+s.protein||110,custom:Array.isArray(s.custom)?s.custom.map(String).slice(0,100):[],api:String(s.api||''),token:String(s.token||''),lastBackup:String(s.lastBackup||'')}}}catch(e){}}
+  S.set={kcal:+s.kcal||2000,protein:+s.protein||110,custom:Array.isArray(s.custom)?s.custom.map(String).slice(0,100):[],units:cleanUnits(s.units),api:String(s.api||''),token:String(s.token||''),lastBackup:String(s.lastBackup||'')}}}catch(e){}}
 let wt;
 function write(){clearTimeout(wt);try{localStorage.setItem(KEY,JSON.stringify({v:1,days:cleanDays(S.days),set:S.set}));syncLine()}catch(e){setSync('儲存失敗：手機空間不足或瀏覽器限制',1)}}
 const persist=now=>{clearTimeout(wt);wt=setTimeout(write,now?0:400)};
@@ -274,14 +279,16 @@ function renderExSel(){
   let h='';for(const g in EX)h+=`<optgroup label="${g}">`+EX[g].map(n=>`<option>${n}</option>`).join('')+'</optgroup>';
   if(S.set.custom.length)h+='<optgroup label="我的動作">'+S.set.custom.map(n=>`<option>${esc(n)}</option>`).join('')+'</optgroup>';
   h+='<option value="__c">＋ 自訂動作…</option>';const v=$('exSel').value;$('exSel').innerHTML=h;if(v)$('exSel').value=v}
-function lastOf(name){for(const d of Object.keys(S.days).filter(d=>d<S.cur).sort().reverse()){const e=(S.days[d].ex||[]).find(x=>x.name===name&&x.sets&&x.sets.some(s=>+s.r>0));if(e)return{d,sets:e.sets.filter(s=>+s.r>0)}}return null}
+function lastOf(name){for(const d of Object.keys(S.days).filter(d=>d<S.cur).sort().reverse()){const e=(S.days[d].ex||[]).find(x=>x.name===name&&x.sets&&x.sets.some(s=>+s.r>0));if(e)return{d,unit:e.unit==='lb'?'lb':'kg',sets:e.sets.filter(s=>+s.r>0)}}return null}
+const conv=(w,from,to)=>from===to?w:Math.round((from==='lb'?w*0.45359237:w/0.45359237)*10)/10;
 function renderEx(){
   const ex=day().ex;
   if(!ex.length){$('exList').innerHTML='<div class="card"><p class="empty">這天還沒有訓練紀錄。從上面選一個動作開始。</p></div>';return}
   $('exList').innerHTML=ex.map(e=>{const l=lastOf(e.name),ld=l&&parse(l.d),id=esc(e.id);
-    return `<article class="exc"><div class="exh"><h3>${esc(e.name)}</h3><button type="button" class="x" data-rmex="${id}" aria-label="刪除這個動作">×</button></div>
-<p class="last">${l?`上次 ${ld.getMonth()+1}/${ld.getDate()}：<span class="num">${l.sets.map(s=>esc(+s.w||0)+'×'+esc(+s.r)).join(' · ')}</span>（kg×次）`:'第一次記錄這個動作'}</p>
-<div class="sh"><span>組</span><span>重量 kg</span><span>次數</span><span></span></div>`+
+    const u=e.unit==='lb'?'lb':'kg';
+    return `<article class="exc"><div class="exh"><h3>${esc(e.name)}</h3><span class="uni" role="group" aria-label="重量單位"><button type="button" data-unit="${id}" data-u="kg" aria-pressed="${u==='kg'}">kg</button><button type="button" data-unit="${id}" data-u="lb" aria-pressed="${u==='lb'}">lb</button></span><button type="button" class="x" data-rmex="${id}" aria-label="刪除這個動作">×</button></div>
+<p class="last">${l?`上次 ${ld.getMonth()+1}/${ld.getDate()}：<span class="num">${l.sets.map(s=>esc(+s.w||0)+'×'+esc(+s.r)).join(' · ')}</span>（${l.unit}×次）${l.unit!==u?`<br>換算約 <span class="num">${l.sets.map(s=>conv(+s.w||0,l.unit,u)+'×'+esc(+s.r)).join(' · ')}</span>（${u}×次）`:''}`:'第一次記錄這個動作'}</p>
+<div class="sh"><span>組</span><span>重量 ${u}</span><span>次數</span><span></span></div>`+
     e.sets.map((s,i)=>`<div class="srow"><span class="num sn">${i+1}</span><input id="w-${id}-${i}" inputmode="decimal" data-e="${id}" data-i="${i}" data-k="w" value="${esc(s.w)}" aria-label="第 ${i+1} 組重量"><input id="r-${id}-${i}" inputmode="numeric" data-e="${id}" data-i="${i}" data-k="r" value="${esc(s.r)}" placeholder="次" aria-label="第 ${i+1} 組次數"><button type="button" class="x" data-rmset="${id}" data-i="${i}" aria-label="刪除第 ${i+1} 組">×</button></div>`).join('')+
     `<button type="button" class="addset" data-addset="${id}">＋ 新增一組</button></article>`}).join('')}
 
@@ -325,7 +332,7 @@ $('sTest').onclick=async()=>{const api=cleanUrl($('sApi').value),tok=$('sTok').v
   try{const r=await callAI(api,tok,{text:'白飯一碗'},null);m.textContent=`連線成功：白飯一碗 ≈ ${Math.round(+(r.items&&r.items[0]&&r.items[0].kcal)||0)} 大卡。記得按「儲存」。`}
   catch(e){m.textContent=e.message}finally{$('sTest').disabled=false}};
 $('sExp').onclick=async()=>{
-  const data=JSON.stringify({app:'fitlog',v:1,exported:new Date().toISOString(),days:cleanDays(S.days),set:{kcal:S.set.kcal,protein:S.set.protein,custom:S.set.custom}});
+  const data=JSON.stringify({app:'fitlog',v:1,exported:new Date().toISOString(),days:cleanDays(S.days),set:{kcal:S.set.kcal,protein:S.set.protein,custom:S.set.custom,units:S.set.units}});
   const name=`fitlog-backup-${today()}.json`,file=new File([data],name,{type:'application/json'});
   const done=()=>{S.set.lastBackup=new Date().toISOString();persist(1);toast('已匯出備份')};
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'健身日誌備份'});done();return}}
@@ -334,7 +341,7 @@ $('sExp').onclick=async()=>{
 $('sImpF').onchange=async()=>{const f=$('sImpF').files[0];$('sImpF').value='';if(!f)return;
   try{const v=JSON.parse(await f.text());if(!v||v.app!=='fitlog'||typeof v.days!=='object')throw 0;
     const before=JSON.stringify({days:S.days,custom:S.set.custom});const add=cleanDays(v.days);
-    Object.assign(S.days,add);if(v.set&&Array.isArray(v.set.custom))for(const c of v.set.custom.map(String))if(!S.set.custom.includes(c))S.set.custom.push(c);
+    Object.assign(S.days,add);if(v.set&&Array.isArray(v.set.custom))for(const c of v.set.custom.map(String))if(!S.set.custom.includes(c))S.set.custom.push(c);if(v.set)Object.assign(S.set.units,cleanUnits(v.set.units));
     persist(1);$('sDlg').close();renderExSel();render();
     toast(`已匯入 ${Object.keys(add).length} 天的紀錄`,()=>{const b=JSON.parse(before);S.days=b.days;S.set.custom=b.custom;persist(1);renderExSel();render()})}
   catch(e){$('sTestMsg').textContent='這個檔案不是健身日誌的備份。'}};
@@ -384,11 +391,12 @@ $('exAdd').onclick=()=>{let n=$('exSel').value;
   if(n==='__c'){n=$('exCustom').value.trim().slice(0,40);if(!n){$('exCustom').focus();return}
     const all=Object.values(EX).flat();if(!all.includes(n)&&!S.set.custom.includes(n))S.set.custom.push(n);
     $('exCustom').value='';$('exCustom').hidden=true;renderExSel();$('exSel').value=n}
-  const l=lastOf(n);day().ex.push({id:rid(),name:n,sets:[{w:l?l.sets[0].w:'',r:''}]});saveDay(S.cur,1);render()};
+  const l=lastOf(n),u=unitFor(n);day().ex.push({id:rid(),name:n,unit:u,sets:[{w:l?conv(+l.sets[0].w||0,l.unit,u):'',r:''}]});saveDay(S.cur,1);render()};
 $('exList').oninput=e=>{const t=e.target,ex=day().ex.find(x=>x.id===t.dataset.e);if(!ex)return;const s=ex.sets[+t.dataset.i];if(!s)return;
   const n=t.dataset.k==='r'?parseInt(t.value,10):parseFloat(t.value);s[t.dataset.k]=isNaN(n)?'':n;saveDay();renderTop()};
 $('exList').onclick=e=>{const d=S.cur,ex=day(d).ex;let b;
-  if(b=e.target.closest('[data-addset]')){const x=ex.find(y=>y.id===b.dataset.addset);if(!x)return;const p=x.sets[x.sets.length-1]||{w:'',r:''};x.sets.push({w:p.w,r:p.r});saveDay(d,1);renderEx();const n=$(`r-${x.id}-${x.sets.length-1}`);if(n)n.focus()}
+  if(b=e.target.closest('[data-unit]')){const x=ex.find(y=>y.id===b.dataset.unit);if(!x)return;x.unit=b.dataset.u==='lb'?'lb':'kg';S.set.units[x.name]=x.unit;saveDay(d,1);renderEx()}
+  else if(b=e.target.closest('[data-addset]')){const x=ex.find(y=>y.id===b.dataset.addset);if(!x)return;const p=x.sets[x.sets.length-1]||{w:'',r:''};x.sets.push({w:p.w,r:p.r});saveDay(d,1);renderEx();const n=$(`r-${x.id}-${x.sets.length-1}`);if(n)n.focus()}
   else if(b=e.target.closest('[data-rmset]')){const x=ex.find(y=>y.id===b.dataset.rmset);if(!x)return;const i=+b.dataset.i;const [s]=x.sets.splice(i,1);saveDay(d,1);render();toast(`已刪除第 ${i+1} 組`,()=>{x.sets.splice(i,0,s);saveDay(d,1);render()})}
   else if(b=e.target.closest('[data-rmex]')){const i=ex.findIndex(y=>y.id===b.dataset.rmex);if(i<0)return;const [x]=ex.splice(i,1);saveDay(d,1);render();toast(`已刪除「${x.name}」`,()=>{day(d).ex.splice(i,0,x);saveDay(d,1);render()})}};
 
