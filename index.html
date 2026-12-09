@@ -133,6 +133,12 @@ dialog h3{font-size:15px;margin:18px 0 0;padding-top:14px;border-top:1px solid v
 .prw,.prh{display:grid;grid-template-columns:minmax(0,1fr) 58px 58px 40px;gap:6px;align-items:center}
 .prh{font-size:12px;color:var(--mute);margin:12px 0 4px}.prw{margin-bottom:6px}.prw input{text-align:center;padding:8px}
 .prw span{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fold summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;cursor:pointer}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary b{display:block;font-size:18px}.fold summary small{display:block;font-size:13px;color:var(--mute)}
+.chev{flex:none;width:12px;height:12px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg) translateY(-3px);transition:transform .2s}
+.fold[open] .chev{transform:rotate(-135deg) translateY(-3px)}.fold[open] summary{margin-bottom:6px}
+@media(prefers-reduced-motion:reduce){.chev{transition:none}}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.ring .val{transition:none}}
 </style>
@@ -205,14 +211,14 @@ dialog h3{font-size:15px;margin:18px 0 0;padding-top:14px;border-top:1px solid v
       <div id="planList"></div>
       <div class="row"><button class="btn l" id="pNew" type="button">＋ 建立課表</button><button class="btn l" id="pFromDay" type="button">把這天的訓練存成課表</button></div>
     </div>
-    <div class="card">
-      <h2>今天練什麼部位</h2>
-      <p class="sub">可以選多個，點動作就會加進今天的訓練。</p>
+    <details class="card fold" id="pickFold">
+      <summary><span><b>自己選動作</b><small id="foldSub">不照課表時，選部位再點動作</small></span><span class="chev" aria-hidden="true"></span></summary>
+      <p class="sub">部位可以選多個，點動作就會加進這天的訓練。</p>
       <div class="chips" id="partChips"></div>
       <div class="pick" id="exPick"></div>
       <button class="link" id="cToggle" type="button">＋ 自訂動作</button>
       <div class="cadd" id="cBox" hidden><input id="cName" placeholder="例如：坐姿機械肩推" aria-label="自訂動作名稱"><select id="cGroup" aria-label="部位"></select><button class="btn" id="cAdd" type="button">新增</button></div>
-    </div>
+    </details>
     <div id="exList"></div>
   </section>
 
@@ -408,7 +414,7 @@ function startPlan(q){const d=day();d.parts=curParts().slice();const added=[];
 
 const curParts=()=>{const d=day();return d.parts&&d.parts.length?d.parts:[...new Set(d.ex.map(e=>groupOf(e.name)))]};
 function renderPick(){
-  const sel=curParts(),show=GROUPS.filter(g=>g!=='其他'||S.set.custom.some(c=>c.g==='其他'));
+  const sel=curParts();$('foldSub').textContent=sel.length?`這天：${sel.join('、')}`:'不照課表時，選部位再點動作';const show=GROUPS.filter(g=>g!=='其他'||S.set.custom.some(c=>c.g==='其他'));
   $('partChips').innerHTML=show.map(g=>`<button type="button" class="chip" data-part="${g}" aria-pressed="${sel.includes(g)}">${g}</button>`).join('');
   if(!sel.length){$('exPick').innerHTML='<p class="empty">先選今天練的部位，動作會出現在這裡。</p>';return}
   const have=new Set(day().ex.map(e=>e.name));

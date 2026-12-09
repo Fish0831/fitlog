@@ -1,5 +1,5 @@
 // 健身日誌 — offline cache for the app files (your records live in the phone's storage, not here)
-const CACHE = 'fitlog-v7';
+const CACHE = 'fitlog-v8';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
