@@ -43,13 +43,13 @@ h1{font-size:22px;line-height:1.1;margin:0;font-weight:900}
 .pin{position:absolute;inset:0;display:grid;place-content:center;line-height:1}
 .pin b{font-size:clamp(32px,10vw,48px)}.pin small{font-size:13px;color:#a9a69e;margin-top:4px}
 .pl{font-size:14px;color:#d4d1c9;margin:6px 0 0}.pl strong{font-weight:700}
-.strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 0 4px;scrollbar-width:none}
+.strip{position:relative;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:12px 0 4px;scrollbar-width:none}
 .strip::-webkit-scrollbar{display:none}
-.dchip{flex:none;scroll-snap-align:end;width:52px;min-height:66px;border-radius:12px;background:#222528;color:var(--chalk);border:0;display:grid;justify-items:center;align-content:center;font:inherit;cursor:pointer;padding:4px 0}
+.dchip{flex:none;scroll-snap-align:center;width:52px;min-height:66px;border-radius:12px;background:#222528;color:var(--chalk);border:0;display:grid;justify-items:center;align-content:center;font:inherit;cursor:pointer;padding:4px 0}
 .dchip span{font-size:12px;color:#a9a69e}.dchip b{font-size:22px;line-height:1.1}
 .dchip i{width:8px;height:8px;border-radius:50%;margin-top:3px}
 i.tr{background:#ef4a40}i.fd{background:#6f6c66}
-.dchip.on{background:var(--chalk);color:#151617}.dchip.on span{color:#58554f}
+.dchip.on{background:var(--chalk);color:#151617}.dchip:disabled{opacity:.35;cursor:default}.dchip.on span{color:#58554f}
 .legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:13px;color:#a9a69e;margin-top:8px}
 .legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
 .legend input{margin-left:auto;width:auto;background:#222528;color:var(--chalk);border:1px solid #3c3f43;border-radius:10px;min-height:40px;padding:0 10px;font:inherit;font-size:14px;color-scheme:dark}
@@ -74,8 +74,8 @@ textarea{min-height:84px;resize:vertical}
 .rv input{padding:8px;text-align:right}.rv input:first-child{text-align:left}
 .rvt{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
 .note{font-size:14px;background:var(--bg);border-radius:10px;padding:8px 12px;margin-top:10px}
-.mh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;font-size:14px;color:var(--mute);border-bottom:1px solid var(--line);padding:8px 2px 2px}
-.mt{display:flex;align-items:center;gap:4px}
+.mh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 8px;font-weight:700;font-size:14px;color:var(--mute);border-bottom:1px solid var(--line);padding:8px 2px 2px}
+.mt{display:flex;align-items:center;gap:2px;flex-wrap:wrap;justify-content:flex-end}
 .mdel{background:none;border:0;color:var(--red);font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:0 6px 0 10px;cursor:pointer}
 .frow{display:grid;grid-template-columns:minmax(0,1fr) auto 58px;gap:10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 2px;min-height:46px;font:inherit;color:inherit;cursor:pointer;align-items:center}
 .frow .num{font-size:19px;text-align:right}.frow .k{color:var(--red)}.frow .p{color:var(--blue)}
@@ -124,6 +124,15 @@ dialog h3{font-size:15px;margin:18px 0 0;padding-top:14px;border-top:1px solid v
 .up{color:light-dark(#1a7f45,#4cc27a)}.dn{color:var(--red)}.fl{color:var(--mute);font-size:14px}
 .report{white-space:pre-wrap;font-size:15px;line-height:1.75;margin-top:12px}.report:empty{display:none}
 .crow{display:grid;grid-template-columns:minmax(0,1fr) 92px 40px;gap:6px;align-items:center;margin-top:6px}
+.fh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.fh h2{margin:0}
+.fv{display:inline-flex;align-items:center;gap:8px}.fv .num{color:var(--red)}.fv .del{color:var(--red);font-weight:700}
+.mfav{color:var(--blue)}
+.plrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.plrow b{display:block}.plrow small{display:block;font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tgt{font-size:14px;margin:-4px 0 10px;color:var(--ink)}.tgt .up{font-weight:700}
+.prw,.prh{display:grid;grid-template-columns:minmax(0,1fr) 58px 58px 40px;gap:6px;align-items:center}
+.prh{font-size:12px;color:var(--mute);margin:12px 0 4px}.prw{margin-bottom:6px}.prw input{text-align:center;padding:8px}
+.prw span{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.ring .val{transition:none}}
 </style>
@@ -159,6 +168,10 @@ dialog h3{font-size:15px;margin:18px 0 0;padding-top:14px;border-top:1px solid v
 
   <section id="foodSec">
     <div class="card">
+      <div class="fh"><h2>常吃</h2><button class="link" id="fvEdit" type="button">編輯</button></div>
+      <div class="chips" id="fvList"></div>
+    </div>
+    <div class="card">
       <h2>AI 估算熱量</h2>
       <p class="sub">描述這餐吃了什麼（有重量更準），或拍一張照片。</p>
       <textarea id="aiText" placeholder="例如：自助餐，照燒雞腿一支、蒸蛋、白飯一碗、炒高麗菜、白菜冬粉"></textarea>
@@ -186,6 +199,12 @@ dialog h3{font-size:15px;margin:18px 0 0;padding-top:14px;border-top:1px solid v
   </section>
 
   <section id="exSec" hidden>
+    <div class="card">
+      <h2>課表</h2>
+      <p class="sub">按「開始」把課表的動作加進這天，重量會自動帶上次的。</p>
+      <div id="planList"></div>
+      <div class="row"><button class="btn l" id="pNew" type="button">＋ 建立課表</button><button class="btn l" id="pFromDay" type="button">把這天的訓練存成課表</button></div>
+    </div>
     <div class="card">
       <h2>今天練什麼部位</h2>
       <p class="sub">可以選多個，點動作就會加進今天的訓練。</p>
@@ -215,7 +234,7 @@ dialog h3{font-size:15px;margin:18px 0 0;padding-top:14px;border-top:1px solid v
   <label for="fName">名稱</label><input id="fName">
   <div class="two"><div><label for="fK">熱量（大卡）</label><input id="fK" inputmode="numeric" class="num"></div><div><label for="fP">蛋白質（g）</label><input id="fP" inputmode="decimal" class="num"></div></div>
   <label for="fMeal">餐別</label><select id="fMeal"></select>
-  <div class="dact"><button class="btn l" id="fDel" type="button">刪除</button><span class="sp"></span><button class="btn l" id="fCancel" type="button">取消</button><button class="btn" id="fSave" type="button">儲存</button></div>
+  <div class="dact"><button class="btn l" id="fDel" type="button">刪除</button><button class="btn l" id="fFav" type="button">存成常吃</button><span class="sp"></span><button class="btn l" id="fCancel" type="button">取消</button><button class="btn" id="fSave" type="button">儲存</button></div>
 </dialog>
 
 <dialog id="sDlg">
@@ -233,6 +252,23 @@ dialog h3{font-size:15px;margin:18px 0 0;padding-top:14px;border-top:1px solid v
   <p class="hint">紀錄只存在這支手機裡。建議每週匯出一次，存到 iCloud 雲碟或傳給自己。</p>
   <div class="dact"><button class="btn l" id="sExp" type="button">匯出備份</button><label class="btn l" for="sImpF">匯入備份</label><input type="file" id="sImpF" accept="application/json,.json" hidden></div>
   <div class="dact"><span class="sp"></span><button class="btn l" id="sCancel" type="button">取消</button><button class="btn" id="sSave" type="button">儲存</button></div>
+</dialog>
+
+<dialog id="vDlg">
+  <h2>存成常吃</h2>
+  <label for="vName">名稱</label><input id="vName">
+  <p class="hint" id="vInfo"></p>
+  <div class="dact"><span class="sp"></span><button class="btn l" id="vCancel" type="button">取消</button><button class="btn" id="vSave" type="button">儲存</button></div>
+</dialog>
+
+<dialog id="pDlg">
+  <h2 id="pTitle">建立課表</h2>
+  <label for="pName">課表名稱</label><input id="pName" placeholder="例如：推日（胸、肩、三頭）">
+  <div class="prh"><span>動作</span><span>組數</span><span>次數</span><span></span></div>
+  <div id="pItems"></div>
+  <div class="addrow"><select id="pSel" aria-label="選擇要加入的動作"></select><button class="btn l" id="pAddEx" type="button">加入</button></div>
+  <p class="hint" id="pMsg"></p>
+  <div class="dact"><button class="btn l" id="pDel" type="button">刪除課表</button><span class="sp"></span><button class="btn l" id="pCancel" type="button">取消</button><button class="btn" id="pSave" type="button">儲存</button></div>
 </dialog>
 
 <div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="undo" type="button">復原</button></div>
@@ -256,8 +292,11 @@ const GUESS=[['肩',/肩|側平舉|臉拉|反向飛鳥/],['胸',/胸|臥推|夾�
 const guessG=n=>{for(const [g,r] of GUESS)if(r.test(n))return g;return '其他'};
 const cleanCustom=a=>{const o=[],seen=new Set();for(const c of Array.isArray(a)?a:[]){const name=String(typeof c==='string'?c:(c&&c.name)||'').trim().slice(0,40);if(!name||seen.has(name)||BUILTIN[name])continue;seen.add(name);o.push({name,g:c&&typeof c==='object'&&GROUPS.includes(c.g)?c.g:guessG(name)})}return o.slice(0,150)};
 const cleanReports=r=>{const o={};if(r&&typeof r==='object')for(const k in r)if(/^\d{4}-\d{2}$/.test(k)&&r[k]&&typeof r[k].text==='string')o[k]={text:r[k].text.slice(0,8000),at:String(r[k].at||'')};return o};
+const cleanItems=a=>(Array.isArray(a)?a:[]).filter(x=>x&&x.name).map(x=>({name:String(x.name).slice(0,60),kcal:Math.max(0,Math.round(+x.kcal||0)),protein:Math.max(0,r1(x.protein))})).slice(0,30);
+const cleanFavs=a=>(Array.isArray(a)?a:[]).map(f=>({id:String(f&&f.id||rid()),name:String(f&&f.name||'').trim().slice(0,40),meal:MEALS.includes(f&&f.meal)?f.meal:'',items:cleanItems(f&&f.items)})).filter(f=>f.name&&f.items.length).slice(0,60);
+const cleanPlans=a=>(Array.isArray(a)?a:[]).map(p=>({id:String(p&&p.id||rid()),name:String(p&&p.name||'').trim().slice(0,40),items:(Array.isArray(p&&p.items)?p.items:[]).filter(i=>i&&i.name).map(i=>({name:String(i.name).slice(0,40),sets:Math.min(20,Math.max(1,Math.round(+i.sets||3))),reps:Math.min(100,Math.max(1,Math.round(+i.reps||10)))})).slice(0,20)})).filter(p=>p.name&&p.items.length).slice(0,40);
 const KEY='fitlog-v1';
-const S={days:{},set:{kcal:2000,protein:110,custom:[],units:{},api:'',token:'',lastBackup:''},reports:{},mo:today().slice(0,7),cur:today(),review:[],editF:null,undo:null,stripDone:false};
+const S={days:{},set:{kcal:2000,protein:110,custom:[],units:{},favs:[],plans:[],api:'',token:'',lastBackup:''},reports:{},mo:today().slice(0,7),cur:today(),review:[],editF:null,undo:null,stripYm:null};
 const day=(d=S.cur)=>S.days[d]||(S.days[d]={date:d,foods:[],ex:[],parts:[]});
 const groupOf=n=>BUILTIN[n]||(S.set.custom.find(c=>c.name===n)||{}).g||guessG(n);
 const defMeal=()=>{const h=new Date().getHours()+new Date().getMinutes()/60;return h<10.5?'早餐':h<14?'午餐':h<17?'點心':h<21?'晚餐':'點心'};
@@ -267,13 +306,13 @@ $('aiMeal').value=defMeal();
 /* ---------- storage on this phone ---------- */
 function cleanDays(src){const o={};for(const k in src){const v=src[k];if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||!v)continue;
   const foods=Array.isArray(v.foods)?v.foods.filter(f=>f&&f.name).map(f=>({id:String(f.id||rid()),name:String(f.name).slice(0,60),kcal:Math.max(0,Math.round(+f.kcal||0)),protein:Math.max(0,r1(f.protein)),meal:MEALS.includes(f.meal)?f.meal:'點心'})):[];
-  const ex=Array.isArray(v.ex)?v.ex.filter(e=>e&&e.name).map(e=>({id:String(e.id||rid()),name:String(e.name).slice(0,40),unit:e.unit==='lb'?'lb':'kg',sets:Array.isArray(e.sets)?e.sets.map(s=>({w:s&&s.w!==''&&!isNaN(+s.w)?+s.w:'',r:s&&s.r!==''&&!isNaN(+s.r)?+s.r:''})):[]})):[];
+  const ex=Array.isArray(v.ex)?v.ex.filter(e=>e&&e.name).map(e=>({id:String(e.id||rid()),name:String(e.name).slice(0,40),unit:e.unit==='lb'?'lb':'kg',...(e.target&&+e.target.sets>0?{target:{sets:Math.min(20,Math.round(+e.target.sets)),reps:Math.min(100,Math.round(+e.target.reps)||0)}}:{}),sets:Array.isArray(e.sets)?e.sets.map(s=>({w:s&&s.w!==''&&!isNaN(+s.w)?+s.w:'',r:s&&s.r!==''&&!isNaN(+s.r)?+s.r:''})):[]})):[];
   const parts=Array.isArray(v.parts)?[...new Set(v.parts.filter(p=>GROUPS.includes(p)))]:[];
   if(foods.length||ex.length||parts.length)o[k]={date:k,foods,ex,parts}}return o}
 const cleanUnits=u=>{const o={};if(u&&typeof u==='object')for(const k in u)if(u[k]==='lb'||u[k]==='kg')o[String(k).slice(0,40)]=u[k];return o};
 const unitFor=n=>S.set.units[n]||(n.includes('啞鈴')?'lb':'kg');
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v){S.days=cleanDays(v.days||{});const s=v.set||{};
-  S.set={kcal:+s.kcal||2000,protein:+s.protein||110,custom:cleanCustom(s.custom),units:cleanUnits(s.units),api:String(s.api||''),token:String(s.token||''),lastBackup:String(s.lastBackup||'')};S.reports=cleanReports(v.reports)}}catch(e){}}
+  S.set={kcal:+s.kcal||2000,protein:+s.protein||110,custom:cleanCustom(s.custom),units:cleanUnits(s.units),favs:cleanFavs(s.favs),plans:cleanPlans(s.plans),api:String(s.api||''),token:String(s.token||''),lastBackup:String(s.lastBackup||'')};S.reports=cleanReports(v.reports)}}catch(e){}}
 let wt;
 function write(){clearTimeout(wt);try{localStorage.setItem(KEY,JSON.stringify({v:1,days:cleanDays(S.days),set:S.set,reports:S.reports}));syncLine()}catch(e){setSync('儲存失敗：手機空間不足或瀏覽器限制',1)}}
 const persist=now=>{clearTimeout(wt);wt=setTimeout(write,now?0:400)};
@@ -300,12 +339,14 @@ function renderTop(){
   const kl=gk-k,pl=r1(gp-p);
   $('kLeft').innerHTML=kl>=0?`還可以吃 <strong class="num">${kl}</strong> 大卡`:`超過 <strong class="num">${-kl}</strong> 大卡`;
   $('pLeft').innerHTML=pl>0?`還差 <strong class="num">${pl}</strong> g`:'蛋白質已達標';
-  const T=parse(today());let h='',n=0;
-  for(let i=13;i>=0;i--){const x=new Date(T);x.setDate(T.getDate()-i);const key=ds(x),o=S.days[key],tr=trained(o),fd=o&&o.foods&&o.foods.length;
-    if(i<7&&tr)n++;
-    h+=`<button type="button" class="dchip${key===S.cur?' on':''}" data-d="${key}" aria-label="${x.getMonth()+1}月${x.getDate()}日${tr?'，有練':''}"><span>${i===0?'今天':'週'+WD[x.getDay()]}</span><b class="num">${x.getDate()}</b><i class="${tr?'tr':fd?'fd':''}"></i></button>`}
-  $('strip').innerHTML=h;$('week').textContent=`最近 7 天練了 ${n} 次`;$('pick').value=S.cur;
-  if(!S.stripDone){S.stripDone=true;$('strip').scrollLeft=$('strip').scrollWidth}}
+  const T=parse(today()),tk=today();let n=0;
+  for(let i=0;i<7;i++){const x=new Date(T);x.setDate(T.getDate()-i);if(trained(S.days[ds(x)]))n++}
+  const c=parse(S.cur),y=c.getFullYear(),m=c.getMonth(),dim=new Date(y,m+1,0).getDate();let h='';
+  for(let i=1;i<=dim;i++){const x=new Date(y,m,i),key=ds(x),o=S.days[key],tr=trained(o),fd=o&&o.foods&&o.foods.length;
+    h+=`<button type="button" class="dchip${key===S.cur?' on':''}" data-d="${key}" aria-label="${m+1}月${i}日${tr?'，有練':''}"><span>${key===tk?'今天':'週'+WD[x.getDay()]}</span><b class="num">${i}</b><i class="${tr?'tr':fd?'fd':''}"></i></button>`}
+  const st=$('strip'),ym=S.cur.slice(0,7),keep=st.scrollLeft;st.innerHTML=h;
+  $('week').textContent=`最近 7 天練了 ${n} 次`;$('pick').value=S.cur;
+  if(S.stripYm!==ym){S.stripYm=ym;const on=st.querySelector('.on');if(on)st.scrollLeft=Math.max(0,on.offsetLeft-st.clientWidth/2+on.offsetWidth/2)}else st.scrollLeft=keep}
 
 /* ---------- food ---------- */
 function renderFood(){
@@ -314,7 +355,7 @@ function renderFood(){
   let h='';
   for(const m of MEALS){const it=f.filter(x=>(MEALS.includes(x.meal)?x.meal:'點心')===m);if(!it.length)continue;
     const t=it.reduce((a,x)=>({k:a.k+(+x.kcal||0),p:a.p+(+x.protein||0)}),{k:0,p:0});
-    h+=`<div class="mh"><span>${m}</span><span class="mt"><span class="num">${Math.round(t.k)} 大卡 · ${r1(t.p)} g</span><button type="button" class="mdel" data-meal="${m}" aria-label="刪除整個${m}">刪除整餐</button></span></div>`+
+    h+=`<div class="mh"><span>${m}</span><span class="mt"><span class="num">${Math.round(t.k)} 大卡 · ${r1(t.p)} g</span><button type="button" class="mdel mfav" data-favmeal="${m}" aria-label="把${m}存成常吃">存常吃</button><button type="button" class="mdel" data-meal="${m}" aria-label="刪除整個${m}">刪除整餐</button></span></div>`+
       it.map(x=>`<button type="button" class="frow" data-f="${esc(x.id)}"><span>${esc(x.name)}</span><span class="num k">${Math.round(+x.kcal||0)}</span><span class="num p">${r1(x.protein)}g</span></button>`).join('')}
   $('foodList').innerHTML=h}
 function renderReview(){
@@ -333,9 +374,37 @@ function renderEx(){
     const u=e.unit==='lb'?'lb':'kg';
     return `<article class="exc"><div class="exh"><h3>${esc(e.name)}</h3><span class="uni" role="group" aria-label="重量單位"><button type="button" data-unit="${id}" data-u="kg" aria-pressed="${u==='kg'}">kg</button><button type="button" data-unit="${id}" data-u="lb" aria-pressed="${u==='lb'}">lb</button></span><button type="button" class="x" data-rmex="${id}" aria-label="刪除這個動作">×</button></div>
 <p class="last">${l?`上次 ${ld.getMonth()+1}/${ld.getDate()}：<span class="num">${l.sets.map(s=>esc(+s.w||0)+'×'+esc(+s.r)).join(' · ')}</span>（${l.unit}×次）${l.unit!==u?`<br>換算約 <span class="num">${l.sets.map(s=>conv(+s.w||0,l.unit,u)+'×'+esc(+s.r)).join(' · ')}</span>（${u}×次）`:''}`:'第一次記錄這個動作'}</p>
+${e.target?`<p class="tgt">目標 <b class="num">${e.target.sets}</b> 組 × <b class="num">${e.target.reps}</b> 下${(h=>h?` · <span class="up">${h}</span>`:'')(upHint(e,l))}</p>`:''}
 <div class="sh"><span>組</span><span>重量 ${u}</span><span>次數</span><span></span></div>`+
-    e.sets.map((s,i)=>`<div class="srow"><span class="num sn">${i+1}</span><input id="w-${id}-${i}" inputmode="decimal" data-e="${id}" data-i="${i}" data-k="w" value="${esc(s.w)}" aria-label="第 ${i+1} 組重量"><input id="r-${id}-${i}" inputmode="numeric" data-e="${id}" data-i="${i}" data-k="r" value="${esc(s.r)}" placeholder="次" aria-label="第 ${i+1} 組次數"><button type="button" class="x" data-rmset="${id}" data-i="${i}" aria-label="刪除第 ${i+1} 組">×</button></div>`).join('')+
+    e.sets.map((s,i)=>`<div class="srow"><span class="num sn">${i+1}</span><input id="w-${id}-${i}" inputmode="decimal" data-e="${id}" data-i="${i}" data-k="w" value="${esc(s.w)}" aria-label="第 ${i+1} 組重量"><input id="r-${id}-${i}" inputmode="numeric" data-e="${id}" data-i="${i}" data-k="r" value="${esc(s.r)}" placeholder="${e.target&&e.target.reps?e.target.reps:'次'}" aria-label="第 ${i+1} 組次數"><button type="button" class="x" data-rmset="${id}" data-i="${i}" aria-label="刪除第 ${i+1} 組">×</button></div>`).join('')+
     `<button type="button" class="addset" data-addset="${id}">＋ 新增一組</button></article>`}).join('')}
+
+function upHint(e,l){const t=e.target;if(!t||!l)return '';const ok=l.sets.length>=t.sets&&l.sets.slice(0,t.sets).every(s=>+s.r>=t.reps);if(!ok)return '';
+  return `上次每組都做到 ${t.reps} 下，可以試著加 ${e.unit==='lb'?'5 lb':'2.5 kg'}`}
+const lastW=(n,u)=>{const l=lastOf(n);if(!l)return '';const w=Math.max(...l.sets.map(s=>+s.w||0));return w?conv(w,l.unit,u):''};
+
+/* ---------- favourites ---------- */
+let fvEditing=false,fvDraft=null;
+function renderFavs(){const f=S.set.favs;$('fvEdit').hidden=!f.length;$('fvEdit').textContent=fvEditing?'完成':'編輯';
+  $('fvList').innerHTML=f.length?f.map(v=>{const k=v.items.reduce((a,x)=>a+x.kcal,0);return `<button type="button" class="exb fv" data-fv="${esc(v.id)}"><span>${esc(v.name)}</span><span class="num">${k}</span>${fvEditing?'<span class="del" aria-label="刪除">×</span>':''}</button>`}).join('')
+    :'<p class="hint">在下方「這天吃了」裡按某一餐的「存常吃」，或點食物後按「存成常吃」，之後點一下就能加入。</p>'}
+function openFav(items,meal,name){fvDraft={items:items.map(x=>({name:x.name,kcal:x.kcal,protein:x.protein})),meal};$('vName').value=name;
+  const k=fvDraft.items.reduce((a,x)=>a+(+x.kcal||0),0),p=fvDraft.items.reduce((a,x)=>a+(+x.protein||0),0);
+  $('vInfo').textContent=`${fvDraft.items.map(x=>x.name).join('、')}（共 ${Math.round(k)} 大卡、${r1(p)} g），之後點一下會加到「${meal}」`;$('vDlg').showModal()}
+
+/* ---------- plans ---------- */
+let pDraft=null;
+function renderPlans(){const p=S.set.plans;$('planList').innerHTML=p.length?p.map(q=>`<div class="plrow"><div><b>${esc(q.name)}</b><small>${q.items.map(i=>esc(i.name)).join('、')}</small></div><button type="button" class="btn" data-pstart="${esc(q.id)}">開始</button><button type="button" class="link" data-pedit="${esc(q.id)}">編輯</button></div>`).join('')
+  :'<p class="hint">還沒有課表。可以直接建立，或練完後按「把這天的訓練存成課表」。</p>'}
+function exOptions(){let h='';for(const g of GROUPS){const names=[...(EX[g]||[]),...S.set.custom.filter(c=>c.g===g).map(c=>c.name)];if(names.length)h+=`<optgroup label="${g}">`+names.map(n=>`<option>${esc(n)}</option>`).join('')+'</optgroup>'}return h}
+function openPlan(q){pDraft=q?JSON.parse(JSON.stringify(q)):{id:'',name:'',items:[]};$('pTitle').textContent=q&&q.id?'編輯課表':'建立課表';$('pDel').hidden=!(q&&q.id);
+  $('pName').value=pDraft.name;$('pSel').innerHTML=exOptions();$('pMsg').textContent='';renderPItems();$('pDlg').showModal()}
+function renderPItems(){$('pItems').innerHTML=pDraft.items.length?pDraft.items.map((it,i)=>`<div class="prw"><span>${esc(it.name)}</span><input class="num" inputmode="numeric" data-pi="${i}" data-pk="sets" value="${it.sets}" aria-label="${esc(it.name)} 組數"><input class="num" inputmode="numeric" data-pi="${i}" data-pk="reps" value="${it.reps}" aria-label="${esc(it.name)} 次數"><button type="button" class="x" data-prm="${i}" aria-label="移除 ${esc(it.name)}">×</button></div>`).join(''):'<p class="hint">從下面選動作加入。</p>'}
+function startPlan(q){const d=day();d.parts=curParts().slice();const added=[];
+  for(const it of q.items){if(d.ex.some(e=>e.name===it.name))continue;const u=unitFor(it.name),w=lastW(it.name,u),g=groupOf(it.name);if(!d.parts.includes(g))d.parts.push(g);
+    const x={id:rid(),name:it.name,unit:u,target:{sets:it.sets,reps:it.reps},sets:Array.from({length:it.sets},()=>({w,r:''}))};d.ex.push(x);added.push(x.id)}
+  saveDay(S.cur,1);tab('tEx');render();
+  toast(added.length?`已加入「${q.name}」${added.length} 個動作`:'課表的動作都已經在這天了',added.length?()=>{const dd=day();dd.ex=dd.ex.filter(e=>!added.includes(e.id));saveDay(S.cur,1);render()}:null)}
 
 const curParts=()=>{const d=day();return d.parts&&d.parts.length?d.parts:[...new Set(d.ex.map(e=>groupOf(e.name)))]};
 function renderPick(){
@@ -383,7 +452,7 @@ function renderMonth(){
   mMsg(rp&&rp.at?`分析時間：${new Date(rp.at).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}（之後新增的紀錄要重新分析才會算進去）`:'')}
 function mMsg(t,bad){$('mMsg').textContent=t;$('mMsg').classList.toggle('bad',!!bad)}
 
-function render(){renderTop();renderFood();renderReview();renderEx();renderPick();if(!$('moSec').hidden)renderMonth()}
+function render(){renderTop();renderFavs();renderFood();renderReview();renderEx();renderPick();renderPlans();if(!$('moSec').hidden)renderMonth()}
 
 /* ---------- toast with undo ---------- */
 let tT;
@@ -392,12 +461,14 @@ $('undo').onclick=()=>{if(S.undo){S.undo();S.undo=null}$('toast').hidden=true};
 
 /* ---------- navigation ---------- */
 $('strip').onclick=e=>{const b=e.target.closest('[data-d]');if(b){S.cur=b.dataset.d;render()}};
-$('pick').onchange=e=>{if(e.target.value){S.cur=e.target.value;render()}};
+$('pick').onchange=e=>{const v=e.target.value;if(v){S.cur=v;render()}};
 function tab(w){for(const [t,sec] of [['tFood','foodSec'],['tEx','exSec'],['tMo','moSec']]){$(t).setAttribute('aria-selected',t===w);$(sec).hidden=t!==w}if(w==='tMo')renderMonth()}
 $('tFood').onclick=()=>tab('tFood');$('tEx').onclick=()=>tab('tEx');$('tMo').onclick=()=>tab('tMo');
 
 /* ---------- food dialog ---------- */
 $('foodList').onclick=e=>{
+  const fb=e.target.closest('[data-favmeal]');
+  if(fb){const m=fb.dataset.favmeal,items=day().foods.filter(x=>(MEALS.includes(x.meal)?x.meal:'點心')===m);if(items.length)openFav(items,m,items.length===1?items[0].name:`我的${m}`);return}
   const mb=e.target.closest('[data-meal]');
   if(mb){const d=S.cur,m=mb.dataset.meal,f=day(d).foods,gone=[];
     for(let i=f.length-1;i>=0;i--){if((MEALS.includes(f[i].meal)?f[i].meal:'點心')===m)gone.unshift({i,it:f.splice(i,1)[0]})}
@@ -406,7 +477,7 @@ $('foodList').onclick=e=>{
   const b=e.target.closest('[data-f]');if(b)openF(b.dataset.f)};
 $('manBtn').onclick=()=>openF(null);
 function openF(id){const x=id&&day().foods.find(f=>f.id===id);S.editF=x?id:null;
-  $('fTitle').textContent=x?'編輯食物':'新增食物';$('fDel').hidden=!x;
+  $('fTitle').textContent=x?'編輯食物':'新增食物';$('fDel').hidden=!x;$('fFav').hidden=!x;
   $('fName').value=x?x.name:'';$('fK').value=x?Math.round(+x.kcal||0):'';$('fP').value=x?r1(x.protein):'';$('fMeal').value=x&&MEALS.includes(x.meal)?x.meal:defMeal();
   $('fDlg').showModal()}
 $('fCancel').onclick=()=>$('fDlg').close();
@@ -432,7 +503,7 @@ $('sTest').onclick=async()=>{const api=cleanUrl($('sApi').value),tok=$('sTok').v
   try{const r=await callAI(api,tok,{text:'白飯一碗'},null);m.textContent=`連線成功：白飯一碗 ≈ ${Math.round(+(r.items&&r.items[0]&&r.items[0].kcal)||0)} 大卡。記得按「儲存」。`}
   catch(e){m.textContent=e.message}finally{$('sTest').disabled=false}};
 $('sExp').onclick=async()=>{
-  const data=JSON.stringify({app:'fitlog',v:1,exported:new Date().toISOString(),days:cleanDays(S.days),set:{kcal:S.set.kcal,protein:S.set.protein,custom:S.set.custom,units:S.set.units},reports:S.reports});
+  const data=JSON.stringify({app:'fitlog',v:1,exported:new Date().toISOString(),days:cleanDays(S.days),set:{kcal:S.set.kcal,protein:S.set.protein,custom:S.set.custom,units:S.set.units,favs:S.set.favs,plans:S.set.plans},reports:S.reports});
   const name=`fitlog-backup-${today()}.json`,file=new File([data],name,{type:'application/json'});
   const done=()=>{S.set.lastBackup=new Date().toISOString();persist(1);toast('已匯出備份')};
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'健身日誌備份'});done();return}}
@@ -440,10 +511,10 @@ $('sExp').onclick=async()=>{
   const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);done()};
 $('sImpF').onchange=async()=>{const f=$('sImpF').files[0];$('sImpF').value='';if(!f)return;
   try{const v=JSON.parse(await f.text());if(!v||v.app!=='fitlog'||typeof v.days!=='object')throw 0;
-    const before=JSON.stringify({days:S.days,custom:S.set.custom,reports:S.reports});const add=cleanDays(v.days);
-    Object.assign(S.days,add);if(v.set)for(const c of cleanCustom(v.set.custom))if(!S.set.custom.some(x=>x.name===c.name))S.set.custom.push(c);Object.assign(S.reports,cleanReports(v.reports));if(v.set)Object.assign(S.set.units,cleanUnits(v.set.units));
+    const before=JSON.stringify({days:S.days,custom:S.set.custom,reports:S.reports,favs:S.set.favs,plans:S.set.plans});const add=cleanDays(v.days);
+    Object.assign(S.days,add);if(v.set)for(const c of cleanCustom(v.set.custom))if(!S.set.custom.some(x=>x.name===c.name))S.set.custom.push(c);Object.assign(S.reports,cleanReports(v.reports));if(v.set){Object.assign(S.set.units,cleanUnits(v.set.units));for(const f of cleanFavs(v.set.favs))if(!S.set.favs.some(x=>x.name===f.name))S.set.favs.push(f);for(const q of cleanPlans(v.set.plans))if(!S.set.plans.some(x=>x.name===q.name))S.set.plans.push(q)}
     persist(1);$('sDlg').close();renderPick();render();
-    toast(`已匯入 ${Object.keys(add).length} 天的紀錄`,()=>{const b=JSON.parse(before);S.days=b.days;S.set.custom=b.custom;S.reports=b.reports;persist(1);renderPick();render()})}
+    toast(`已匯入 ${Object.keys(add).length} 天的紀錄`,()=>{const b=JSON.parse(before);S.days=b.days;S.set.custom=b.custom;S.reports=b.reports;S.set.favs=b.favs;S.set.plans=b.plans;persist(1);renderPick();render()})}
   catch(e){$('sTestMsg').textContent='這個檔案不是健身日誌的備份。'}};
 
 /* ---------- AI ---------- */
@@ -516,10 +587,38 @@ $('mAi').onclick=async()=>{
   finally{$('mAi').disabled=false;$('mStop').hidden=true;mctl=null}};
 $('mStop').onclick=()=>mctl&&mctl.abort();
 
+$('fvEdit').onclick=()=>{fvEditing=!fvEditing;renderFavs()};
+$('fvList').onclick=e=>{const b=e.target.closest('[data-fv]');if(!b)return;const i=S.set.favs.findIndex(v=>v.id===b.dataset.fv);if(i<0)return;const v=S.set.favs[i];
+  if(fvEditing){S.set.favs.splice(i,1);persist(1);renderFavs();toast(`已刪除常吃「${v.name}」`,()=>{S.set.favs.splice(i,0,v);persist(1);renderFavs()});return}
+  const m=v.meal||defMeal(),f=day().foods,ids=[];for(const it of v.items){const id=rid();ids.push(id);f.push({id,name:it.name,kcal:it.kcal,protein:it.protein,meal:m})}
+  saveDay(S.cur,1);render();toast(`已加入${m}：${v.name}`,()=>{const dd=day();dd.foods=dd.foods.filter(x=>!ids.includes(x.id));saveDay(S.cur,1);render()})};
+$('fFav').onclick=()=>{const x=day().foods.find(f=>f.id===S.editF);if(!x)return;$('fDlg').close();openFav([x],MEALS.includes(x.meal)?x.meal:defMeal(),x.name)};
+$('vCancel').onclick=()=>$('vDlg').close();
+$('vSave').onclick=()=>{const n=$('vName').value.trim().slice(0,40);if(!n){$('vName').focus();return}
+  const ex=S.set.favs.find(v=>v.name===n);if(ex){ex.items=fvDraft.items;ex.meal=fvDraft.meal}else S.set.favs.push({id:rid(),name:n,meal:fvDraft.meal,items:fvDraft.items});
+  persist(1);$('vDlg').close();renderFavs();toast(`已存成常吃「${n}」`)};
+
+$('pNew').onclick=()=>openPlan(null);
+$('pFromDay').onclick=()=>{const ex=day().ex.filter(e=>e.name);if(!ex.length){toast('這天還沒有訓練動作');return}
+  openPlan({id:'',name:'',items:ex.map(e=>{const done=e.sets.filter(s=>+s.r>0);return {name:e.name,sets:Math.max(1,done.length||e.sets.length),reps:Math.max(1,...done.map(s=>+s.r),e.target?e.target.reps:0)||10}})})};
+$('planList').onclick=e=>{let b;if(b=e.target.closest('[data-pstart]')){const q=S.set.plans.find(x=>x.id===b.dataset.pstart);if(q)startPlan(q)}
+  else if(b=e.target.closest('[data-pedit]')){const q=S.set.plans.find(x=>x.id===b.dataset.pedit);if(q)openPlan(q)}};
+$('pItems').oninput=e=>{const t=e.target,i=+t.dataset.pi;if(pDraft.items[i])pDraft.items[i][t.dataset.pk]=t.value};
+$('pItems').onclick=e=>{const b=e.target.closest('[data-prm]');if(b){pDraft.items.splice(+b.dataset.prm,1);renderPItems()}};
+$('pAddEx').onclick=()=>{const n=$('pSel').value;if(!n)return;if(pDraft.items.some(i=>i.name===n)){$('pMsg').textContent=`「${n}」已經在課表裡了`;return}
+  const l=lastOf(n);pDraft.items.push({name:n,sets:l?Math.max(1,l.sets.length):3,reps:l?Math.max(...l.sets.map(s=>+s.r)):10});$('pMsg').textContent='';renderPItems()};
+$('pCancel').onclick=()=>$('pDlg').close();
+$('pSave').onclick=()=>{const n=$('pName').value.trim().slice(0,40);if(!n){$('pName').focus();$('pMsg').textContent='請幫課表取個名字';return}
+  if(!pDraft.items.length){$('pMsg').textContent='至少加入一個動作';return}
+  const items=cleanPlans([{name:n,items:pDraft.items}])[0].items,old=pDraft.id&&S.set.plans.find(x=>x.id===pDraft.id);
+  if(old){old.name=n;old.items=items}else S.set.plans.push({id:rid(),name:n,items});persist(1);$('pDlg').close();renderPlans();toast(`已儲存課表「${n}」`)};
+$('pDel').onclick=()=>{const i=S.set.plans.findIndex(x=>x.id===pDraft.id);if(i<0)return;const [q]=S.set.plans.splice(i,1);persist(1);$('pDlg').close();renderPlans();
+  toast(`已刪除課表「${q.name}」`,()=>{S.set.plans.splice(i,0,q);persist(1);renderPlans()})};
+
 /* ---------- start ---------- */
 load();renderPick();render();syncLine();
 let lastToday=today();
-document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const t=today();if(t!==lastToday){if(S.cur===lastToday)S.cur=t;lastToday=t;S.stripDone=false;$('aiMeal').value=defMeal();render()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const t=today();if(t!==lastToday){if(S.cur===lastToday)S.cur=t;lastToday=t;S.stripYm=null;$('aiMeal').value=defMeal();render()}});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
