@@ -682,7 +682,10 @@ load();renderPick();render();syncLine();dailySnap();
 let lastToday=today();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const t=today();if(t!==lastToday){dailySnap();if(S.cur===lastToday)S.cur=t;lastToday=t;S.stripYm=null;$('aiMeal').value=defMeal();render()}});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator){
+  const hadCtl=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||reloaded)return;reloaded=true;write();location.reload()});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{})}
 }
 </script>
 </body>
