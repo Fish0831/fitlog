@@ -144,6 +144,8 @@ dialog h3{font-size:15px;margin:18px 0 0;padding-top:14px;border-top:1px solid v
 @media(prefers-reduced-motion:reduce){.chev{transition:none}}
 .snrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .snrow span{font-size:14px}.snrow small{display:block;font-size:12px;color:var(--mute)}.snrow .btn{min-height:40px;padding:0 14px}
+.fold.menu{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:6px 12px;background:var(--bg)}
+.fold.menu summary b{font-size:15px}.fold.menu textarea{min-height:70px;background:var(--card)}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.ring .val{transition:none}}
 </style>
@@ -188,6 +190,14 @@ dialog h3{font-size:15px;margin:18px 0 0;padding-top:14px;border-top:1px solid v
       <textarea id="aiText" placeholder="例如：自助餐，照燒雞腿一支、蒸蛋、白飯一碗、炒高麗菜、白菜冬粉"></textarea>
       <input type="file" id="photo" accept="image/*" hidden>
       <div class="prev" id="prev" hidden><img id="prevImg" alt="選擇的照片"><span>已加入照片</span><button class="link" id="prevX" type="button">移除</button></div>
+      <details class="fold menu" id="menuFold">
+        <summary><span><b>今日菜單（選填）</b><small id="menuSub">貼上菜單或加截圖，AI 會對照照片裡的菜</small></span><span class="chev" aria-hidden="true"></span></summary>
+        <textarea id="menuText" placeholder="貼上今天的菜單文字，例如：朴菜肉餅、麻辣臭豆腐、西芹炒鮮、蕃茄炒蛋…"></textarea>
+        <input type="file" id="menuPhoto" accept="image/*" hidden>
+        <div class="prev" id="mprev" hidden><img id="mprevImg" alt="菜單截圖"><span>已加入菜單截圖</span><button class="link" id="mprevX" type="button">移除</button></div>
+        <div class="row"><label class="btn l" for="menuPhoto">加菜單截圖</label><button class="link" id="menuClear" type="button">清除菜單</button></div>
+        <p class="hint">菜單文字會記在這一天，之後估算都會自動參考；截圖只在這次打開 App 時有效。</p>
+      </details>
       <div class="row">
         <label class="btn l" for="photo">加照片</label>
         <select id="aiMeal" aria-label="餐別"></select>
@@ -322,7 +332,8 @@ function cleanDays(src){const o={};for(const k in src){const v=src[k];if(!/^\d{4
   const foods=Array.isArray(v.foods)?v.foods.filter(f=>f&&f.name).map(f=>({id:String(f.id||rid()),name:String(f.name).slice(0,60),kcal:Math.max(0,Math.round(+f.kcal||0)),protein:Math.max(0,r1(f.protein)),meal:MEALS.includes(f.meal)?f.meal:'點心'})):[];
   const ex=Array.isArray(v.ex)?v.ex.filter(e=>e&&e.name).map(e=>({id:String(e.id||rid()),name:String(e.name).slice(0,40),unit:e.unit==='lb'?'lb':'kg',...(e.target&&+e.target.sets>0?{target:{sets:Math.min(20,Math.round(+e.target.sets)),reps:Math.min(100,Math.round(+e.target.reps)||0)}}:{}),sets:Array.isArray(e.sets)?e.sets.map(s=>({w:s&&s.w!==''&&!isNaN(+s.w)?+s.w:'',r:s&&s.r!==''&&!isNaN(+s.r)?+s.r:''})):[]})):[];
   const parts=Array.isArray(v.parts)?[...new Set(v.parts.filter(p=>GROUPS.includes(p)))]:[];
-  if(foods.length||ex.length||parts.length)o[k]={date:k,foods,ex,parts}}return o}
+  const menu=typeof v.menu==='string'?v.menu.slice(0,3000):'';
+  if(foods.length||ex.length||parts.length||menu)o[k]={date:k,foods,ex,parts,...(menu?{menu}:{})}}return o}
 const cleanUnits=u=>{const o={};if(u&&typeof u==='object')for(const k in u)if(u[k]==='lb'||u[k]==='kg')o[String(k).slice(0,40)]=u[k];return o};
 const unitFor=n=>S.set.units[n]||(n.includes('啞鈴')?'lb':'kg');
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v){S.days=cleanDays(v.days||{});const s=v.set||{};
@@ -489,7 +500,7 @@ function renderMonth(){
   mMsg(rp&&rp.at?`分析時間：${new Date(rp.at).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}（之後新增的紀錄要重新分析才會算進去）`:'')}
 function mMsg(t,bad){$('mMsg').textContent=t;$('mMsg').classList.toggle('bad',!!bad)}
 
-function render(){renderTop();renderFavs();renderFood();renderReview();renderEx();renderPick();renderPlans();if(!$('moSec').hidden)renderMonth()}
+function render(){renderTop();renderMenu();renderFavs();renderFood();renderReview();renderEx();renderPick();renderPlans();if(!$('moSec').hidden)renderMonth()}
 
 /* ---------- toast with undo ---------- */
 let tT;
@@ -559,10 +570,17 @@ $('sImpF').onchange=async()=>{const f=$('sImpF').files[0];$('sImpF').value='';if
 let photoURL=null,ctl=null;
 $('photo').onchange=()=>{const f=$('photo').files[0];if(photoURL)URL.revokeObjectURL(photoURL);photoURL=f?URL.createObjectURL(f):null;$('prev').hidden=!f;if(f)$('prevImg').src=photoURL};
 $('prevX').onclick=()=>{$('photo').value='';$('photo').onchange()};
+let mURL=null;
+function menuSub(){const t=$('menuText').value.trim(),i=$('menuPhoto').files[0];$('menuSub').textContent=t||i?`已${t?'貼上菜單':''}${t&&i?'、':''}${i?'加入截圖':''}，估算時會一起參考`:'貼上菜單或加截圖，AI 會對照照片裡的菜'}
+$('menuPhoto').onchange=()=>{const f=$('menuPhoto').files[0];if(mURL)URL.revokeObjectURL(mURL);mURL=f?URL.createObjectURL(f):null;$('mprev').hidden=!f;if(f)$('mprevImg').src=mURL;menuSub()};
+$('mprevX').onclick=()=>{$('menuPhoto').value='';$('menuPhoto').onchange()};
+let mt;$('menuText').oninput=()=>{menuSub();clearTimeout(mt);const d=S.cur;mt=setTimeout(()=>{day(d).menu=$('menuText').value.slice(0,3000);saveDay(d,1)},500)};
+$('menuClear').onclick=()=>{$('menuText').value='';day().menu='';saveDay(S.cur,1);$('mprevX').onclick()};
+function renderMenu(){if(document.activeElement!==$('menuText'))$('menuText').value=day().menu||'';menuSub()}
 function aiMsg(t,bad){$('aiMsg').textContent=t;$('aiMsg').classList.toggle('bad',!!bad)}
-function shrink(file,max=1280){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
+function shrink(file,max=1280,q=.85){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
   im.onload=()=>{const s=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);
-    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.85).split(',')[1])};
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',q).split(',')[1])};
   im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('這張照片讀不出來，請換一張。'))};im.src=u})}
 async function callAI(api,tok,body,signal){
   let r;try{r=await fetch(api,{method:'POST',headers:{'content-type':'application/json','x-app-token':tok},body:JSON.stringify(body),signal})}
@@ -572,13 +590,15 @@ async function callAI(api,tok,body,signal){
   const er=j&&j.error,st=j&&j.status;
   throw new Error(er==='token'?'APP_TOKEN 不對，請到設定檢查（要和 Worker 裡的一樣）。':er==='origin'?'這個網址不在 Worker 的 ALLOWED_ORIGIN 裡。':er==='no_key'?'Worker 還沒設定 ANTHROPIC_API_KEY。':
     er==='upstream'&&(st===401||st===403)?'Claude API key 無效或沒有權限，請檢查 Worker 裡的 ANTHROPIC_API_KEY。':er==='upstream'&&st===429?'Claude API 用量限制，請稍後再試。':er==='upstream'&&st===400?'Claude API 拒絕了這個請求（可能是模型名稱不對），請檢查 Worker 的 MODEL 設定。':
-    er==='empty'?'Worker 版本太舊，請到 Cloudflare 貼上最新的 worker.js。':er==='parse'?'估算結果格式有誤，請再按一次。':er==='image'?'照片格式不支援，請換一張。':`估算失敗（${r.status}），請再試一次。`)}
+    er==='empty'?'Worker 版本太舊，請到 Cloudflare 貼上最新的 worker.js。':er==='parse'?'估算結果格式有誤，請再按一次。':er==='image'?'照片格式不支援或太大，請換一張。':`估算失敗（${r.status}），請再試一次。`)}
 $('aiGo').onclick=async()=>{
   const txt=$('aiText').value.trim().slice(0,2000),img=$('photo').files[0];
   if(!S.set.api||!S.set.token){aiMsg('先到右上角「設定」填入 Worker 網址和 APP_TOKEN。',1);return}
   if(!txt&&!img){aiMsg('先描述吃了什麼，或加一張照片。',1);$('aiText').focus();return}
   ctl=new AbortController();$('aiGo').disabled=true;$('aiStop').hidden=false;aiMsg('Claude 估算中…通常 5–20 秒');
+  const menu=$('menuText').value.trim().slice(0,3000),mimg=$('menuPhoto').files[0];
   try{const body={text:txt};if(img)body.image={media_type:'image/jpeg',data:await shrink(img)};
+    if(menu)body.menu=menu;if(mimg)body.menuImage={media_type:'image/jpeg',data:await shrink(mimg,1600,.9)};
     const r=await callAI(S.set.api,S.set.token,body,ctl.signal);
     const items=(Array.isArray(r.items)?r.items:[]).map(x=>({name:String(x&&x.name||'').trim().slice(0,60),kcal:Math.min(5000,Math.max(0,Math.round(+(x&&x.kcal)||0))),protein:Math.min(500,Math.max(0,r1(x&&x.protein)))})).filter(x=>x.name);
     if(!items.length){aiMsg('沒有辨識出食物，請換個描述方式再試。',1);return}
